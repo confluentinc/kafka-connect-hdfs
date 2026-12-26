@@ -11,6 +11,10 @@ agent:
   machine:
     type: s1-prod-ubuntu24-04-amd64-1
 
+auto_cancel:
+  running:
+    when: "branch != 'master' and branch != 'main' and branch !~ '^\\d+\\.\\d+\\.x$' and branch !~ '^gh-readonly-queue\\/.*$'"
+
 fail_fast:
   cancel:
     when: "true"
@@ -51,8 +55,8 @@ blocks:
         always:
           commands:
             - . publish-test-results
-            - artifact push workflow target/test-results
-            - artifact push workflow target
+            - artifact push workflow target/test-results --force
+            - artifact push workflow target --force
 
   - name: Release
     dependencies: ["Test"]
